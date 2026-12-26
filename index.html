@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>忠诚心工作室官方入口整合</title>
+<style>
+  /* SECTION: theme-tokens（白天 / 黑夜两套变量） */
+  :root,
+  html[data-theme="light"]{
+    --bg:#fbfbfd;
+    --surface:#ffffff;
+    --footer-bg:#f5f5f7;
+    --nav-bg:rgba(251,251,253,.72);
+    --nav-line:rgba(0,0,0,.06);
+    --ink:#1d1d1f;
+    --ink-2:#6e6e73;
+    --line:#d2d2d7;
+    --green:#1f7a3d;
+    --green-2:#34c759;
+    --green-soft:rgba(31,122,61,.08);
+    --hero-ink-1:#1d1d1f;
+    --hero-ink-2:#1d1d1f;
+    --shadow:0 18px 48px rgba(0,0,0,.10);
+    --shadow-soft:0 8px 24px rgba(0,0,0,.05);
+    --logo-ring:rgba(0,0,0,.10);
+    --toggle-bg:rgba(0,0,0,.05);
+    --toggle-line:rgba(0,0,0,.10);
+    --card-r:22px;
+    --maxw:1080px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
+  }
+  html[data-theme="dark"]{
+    --bg:#0c0d10;
+    --surface:#17191e;
+    --footer-bg:#101216;
+    --nav-bg:rgba(12,13,16,.72);
+    --nav-line:rgba(255,255,255,.08);
+    --ink:#f2f3f5;
+    --ink-2:#9aa0aa;
+    --line:#2b2e36;
+    --green:#31c26f;
+    --green-2:#4ade80;
+    --green-soft:rgba(49,194,111,.14);
+    --hero-ink-1:#f5f6f8;
+    --hero-ink-2:#e8e9ec;
+    --shadow:0 18px 48px rgba(0,0,0,.55);
+    --shadow-soft:0 8px 24px rgba(0,0,0,.35);
+    --logo-ring:rgba(255,255,255,.20);
+    --toggle-bg:rgba(255,255,255,.08);
+    --toggle-line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  /* SECTION: theme-transition */
+  body,header.nav,.tip .box,footer,.brand .logo,.theme-toggle,nav.links a{
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease;
+  }
+
+  /* ---------- 顶部毛玻璃导航 ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    background:var(--nav-bg);
+    border-bottom:1px solid var(--nav-line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);margin:0 auto;
+    height:52px;padding:0 22px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.4px;font-size:19px}
+  .brand .dot{
+    width:26px;height:26px;border-radius:7px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--green-2),var(--green));
+    display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;
+    box-shadow:0 4px 12px rgba(52,199,89,.35);
+  }
+  /* SECTION: brand-logo（左上角 logo 图片） */
+  .brand .logo{
+    width:26px;height:26px;flex:0 0 auto;object-fit:cover;border-radius:7px;
+    border:1px solid var(--logo-ring);background:var(--surface);
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+    display:none;                 /* 图片加载成功后才显示 */
+  }
+  .brand .logo.is-on{display:block}
+  .brand .logo.is-on + .dot{display:none}
+
+  /* SECTION: theme-toggle（白天 / 黑夜切换按钮） */
+  .nav-actions{display:flex;align-items:center;gap:14px;min-width:0}
+  .theme-toggle{
+    display:inline-flex;align-items:center;gap:7px;
+    height:34px;padding:0 13px;border-radius:980px;cursor:pointer;
+    background:var(--toggle-bg);border:1px solid var(--toggle-line);
+    color:var(--ink-2);font-family:inherit;font-size:13px;font-weight:600;line-height:1;
+    transition:background-color .25s,color .25s,border-color .25s,transform .15s;
+  }
+  .theme-toggle:hover{color:var(--ink);background:var(--green-soft)}
+  .theme-toggle:active{transform:scale(.95)}
+  .theme-toggle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .theme-toggle svg{width:16px;height:16px;flex:0 0 auto;display:block}
+  .theme-toggle .ico-moon{display:none}
+  html[data-theme="dark"] .theme-toggle .ico-sun{display:none}
+  html[data-theme="dark"] .theme-toggle .ico-moon{display:block}
+  nav.links{display:flex;gap:26px;font-size:14px;color:var(--ink-2)}
+  nav.links a{transition:color .2s}
+  nav.links a:hover{color:var(--ink)}
+  @media(max-width:560px){
+    nav.links{gap:16px;font-size:13px}
+    .nav-inner{padding:0 16px}
+    .theme-toggle{height:38px;padding:0 11px}
+    .theme-toggle .tt-text{display:none}
+    .theme-toggle svg{width:18px;height:18px}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:var(--maxw);margin:0 auto;
+    padding:96px 22px 64px;text-align:center;
+  }
+  .hero .eyebrow{
+    font-size:15px;font-weight:600;color:var(--green);
+    letter-spacing:.5px;margin-bottom:14px;
+  }
+  .hero h1{
+    font-size:clamp(48px,11vw,104px);
+    font-weight:800;line-height:1.02;letter-spacing:-.02em;
+    background:linear-gradient(120deg,#1d1d1f 0%,#1d1d1f 40%,var(--green) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.sub{
+    margin-top:22px;font-size:clamp(18px,3.2vw,26px);
+    color:var(--ink-2);font-weight:500;
+    max-width:640px;margin-left:auto;margin-right:auto;
+  }
+  .hero .cta-row{margin-top:36px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--green);color:#fff;font-weight:600;font-size:17px;
+    padding:14px 30px;border-radius:980px;
+    transition:transform .2s,box-shadow .2s;
+    box-shadow:0 10px 24px rgba(31,122,61,.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(31,122,61,.36)}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:6px;
+    color:var(--green);font-weight:600;font-size:17px;
+    padding:14px 22px;border-radius:980px;
+    transition:background .2s;
+  }
+  .btn-ghost:hover{background:var(--green-soft)}
+  @media(max-width:560px){.hero{padding:64px 20px 44px}}
+
+  /* ---------- 通用区段 ---------- */
+  section{max-width:var(--maxw);margin:0 auto;padding:40px 22px}
+  .sec-title{font-size:clamp(30px,5.5vw,48px);font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  .sec-desc{color:var(--ink-2);font-size:19px;margin-bottom:34px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+  /* ---------- 入口卡片 ---------- */
+  .card{
+    position:relative;border-radius:var(--card-r);overflow:hidden;
+    min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:34px;color:#fff;isolation:isolate;
+    transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;
+    box-shadow:var(--shadow);
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 30px 70px rgba(0,0,0,.22)}
+  .card::before{content:"";position:absolute;inset:0;z-index:-2}
+  .card.forest::before{background:radial-gradient(120% 120% at 80% 0%,#3ea86a 0%,#14532d 55%,#0a2e1a 100%)}
+  .card.zton::before{background:radial-gradient(120% 120% at 80% 0%,#2b6cb0 0%,#1e3a5f 55%,#0f1d33 100%)}
+  .card.bili::before{background:radial-gradient(120% 120% at 80% 0%,#fb7299 0%,#d84d78 55%,#7c2440 100%)}
+  .card.wide{grid-column:1 / -1;min-height:300px}
+
+  /* 装饰网格纹理（像素/方块感，SVG 内联） */
+  .card .pattern{
+    position:absolute;top:-20px;right:-20px;width:230px;height:230px;z-index:-1;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='white' stroke-opacity='0.18' stroke-width='2'%3E%3Crect x='1' y='1' width='18' height='18' rx='2'/%3E%3Crect x='21' y='21' width='18' height='18' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .badge{
+    position:absolute;top:24px;left:24px;z-index:2;
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.16);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.35);
+    color:#fff;font-size:13px;font-weight:700;letter-spacing:.3px;
+    padding:7px 14px;border-radius:980px;
+  }
+  .badge .lock{font-size:12px}
+  .card .tag{font-size:14px;font-weight:600;opacity:.9;margin-bottom:10px;letter-spacing:.5px}
+  .card h3{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em;line-height:1.08}
+  .card p.desc{margin-top:14px;font-size:17px;line-height:1.55;opacity:.92;max-width:520px}
+  .card .enter{
+    margin-top:22px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    background:#fff;color:#111;font-weight:600;font-size:16px;
+    padding:12px 24px;border-radius:980px;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .card .enter:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .card .enter .arrow{transition:transform .2s}
+  .card .enter:hover .arrow{transform:translateX(4px)}
+  .card .note{margin-top:16px;font-size:13px;opacity:.82;display:flex;align-items:center;gap:6px}
+
+  /* 布局：wide 卡片里内容横排 */
+  .card.wide .row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .card.wide .row .txt{flex:1;min-width:260px}
+
+  /* ---------- 提示条 ---------- */
+  .tip{
+    max-width:var(--maxw);margin:14px auto 0;padding:0 22px;
+  }
+  .tip .box{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:26px 28px;box-shadow:var(--shadow-soft);
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .tip .shield{
+    flex:0 0 auto;width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--green-2),var(--green));
+    display:grid;place-items:center;color:#fff;font-size:20px;
+  }
+  .tip h4{font-size:19px;font-weight:700;margin-bottom:6px}
+  .tip p{color:var(--ink-2);font-size:16px;line-height:1.6}
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    margin-top:64px;border-top:1px solid var(--line);
+    background:var(--footer-bg);
+  }
+  .foot-inner{
+    max-width:var(--maxw);margin:0 auto;padding:40px 22px 60px;
+    color:var(--ink-2);font-size:14px;line-height:1.7;
+  }
+  .foot-inner .fbrand{font-weight:700;color:var(--ink);font-size:16px;margin-bottom:8px}
+  .foot-inner .copy{margin-top:18px;font-size:13px}
+
+  /* SECTION: dark-overrides（黑夜模式细节微调） */
+  html[data-theme="dark"] .card:hover{box-shadow:0 30px 70px rgba(0,0,0,.65)}
+  html[data-theme="dark"] .card .pattern{opacity:.35}
+  html[data-theme="dark"] .tip .shield{box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  html[data-theme="dark"] ::selection{background:rgba(49,194,111,.35)}
+</style>
+<script>
+/* SECTION: theme-init（在样式生效后立刻定主题，刷新不闪白） */
+(function(){
+  var KEY="zcx-theme";
+  var saved=null;
+  try{saved=localStorage.getItem(KEY)}catch(e){}
+  var prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme",saved||(prefersDark?"dark":"light"));
+})();
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <!-- SECTION: brand（左上角 logo：改 data-logo 的值即可换图片，路径相对站点根目录） -->
+    <a href="#top" class="brand">
+      <img class="logo" alt="忠诚心工作室 Logo" data-logo="/images/logo.png">
+      <span class="dot">Z</span>
+      忠诚心
+    </a>
+    <div class="nav-actions">
+      <nav class="links">
+        <a href="#modpacks">整合包</a>
+        <a href="#bilibili">B 站</a>
+        <a href="#notice">官方声明</a>
+      </nav>
+      <!-- SECTION: theme-toggle -->
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天 / 黑夜模式" aria-pressed="false">
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6L6 18M18 6l1.6-1.6"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z"/></svg>
+        <span class="tt-text">白天</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<a id="top"></a>
+<div class="hero">
+  <div class="eyebrow">忠诚心工作室官方站（临时）</div>
+  <h1>ZCX</h1>
+  <p class="sub">一个小小小小小UP主的官网<br>以下是唯一的官方下载与关注入口，认准这里，别走错门。</p>
+  <div class="cta-row">
+    <a class="btn-primary" href="#modpacks">进入整合包 ↓</a>
+    <a class="btn-ghost" href="#bilibili">看看我的 B 站</a>
+  </div>
+</div>
+
+<!-- ================= 整合包入口 ================= -->
+<section id="modpacks">
+  <h2 class="sec-title">整合包</h2>
+  <p class="sec-desc">两个作品，各只有一个官方入口，均托管在 Modrinth。</p>
+
+  <div class="grid">
+    <!-- 暮色森林 -->
+    <a class="card forest" href="https://modrinth.com/modpack/ztonmc_musesenlin" target="_blank" rel="noopener">
+      <div class="pattern"></div>
+      <span class="badge"><svg class="lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M7.6 10.5V7.2a4.4 4.4 0 0 1 8.8 0v3.3"/></svg>官方 · 仅此一个入口</span>
+      <div class="tag">Modrinth · Modpack</div>
+      <h3>暮色森林整合包</h3>
+      <p class="desc">在众多模组的加持下，感受不一样的探索风味！</p>
+      <span class="enter">前往下载 <span class="arrow">→</span></span>
+      <span class="note">认准 ZTONMC|暮色森林</span>
+    </a>
+
+    <!-- ZTONMC -->
+    <a class="card zton" href="https://modrinth.com/modpack/ztonmc" target="_blank" rel="noopener">
+      <div class="pattern"></div>
+      <span class="badge"><svg class="lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M7.6 10.5V7.2a4.4 4.4 0 0 1 8.8 0v3.3"/></svg>官方 · 仅此一个入口</span>
+      <div class="tag">Modrinth · Modpack</div>
+      <h3>忠诚市整合包</h3>
+      <p class="desc">这是一个专注于铁路的整合包，这里有自动的铁路系统，为你减少驾驶烦恼！</p>
+      <span class="enter">前往下载 <span class="arrow">→</span></span>
+      <span class="note">认准 ZTONMC|忠诚市</span>
+    </a>
+
+    <!-- B 站 -->
+    <a class="card bili wide" id="bilibili" href="https://space.bilibili.com/3493268882983649" target="_blank" rel="noopener">
+      <div class="pattern"></div>
+      <span class="badge"><svg class="lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M7.6 10.5V7.2a4.4 4.4 0 0 1 8.8 0v3.3"/></svg>官方 · 仅此一个入口</span>
+      <div class="row">
+        <div class="txt">
+          <div class="tag">Bilibili · UP 主主页</div>
+          <h3>工作室的的 B 站</h3>
+          <p class="desc">视频、实况、更新公告都发在这里（doge</p>
+        </div>
+        <span class="enter">前往UP主的 B 站 <span class="arrow">→</span></span>
+      </div>
+      <span class="note">认准 忠诚心工作室（就这六个字，没了）</span>
+    </a>
+  </div>
+</section>
+
+<!-- ================= 官方声明 ================= -->
+<section id="notice">
+  <div class="tip">
+    <div class="box">
+      <div class="shield"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.1v5.6c0 4.4-3.2 7.8-7.5 9.7-4.3-1.9-7.5-5.3-7.5-9.7V6.1z"/><path d="M9 12l2 2 4-4.2"/></svg></div>
+      <div>
+        <h4>认准唯一官方入口</h4>
+        <p>以上整合包与 B 站主页<strong>有且仅有一个官方入口</strong>，均指向本页列出的链接。任何其它同名的下载站、网盘或账号均非官方发布，请勿轻信，以免下载到被篡改的版本。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="fbrand">BY Zhong Cheng Heart Studio</div>
+    <div>Minecraft 作品托管于 Modrinth，内容更新发布于 Bilibili 及 爱发电（爱发电不常更qwq）。</div>
+    <div class="copy">© 2025-现在 BY忠诚心工作室</div>
+  </div>
+</footer>
+
+<script>
+/* SECTION: theme-script（切换 / 记忆 / 跟随系统） */
+(function(){
+  var KEY="zcx-theme";
+  var root=document.documentElement;
+
+  function readSaved(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function writeSaved(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+
+  function apply(theme){
+    root.setAttribute("data-theme",theme);
+    var btn=document.getElementById("themeToggle");
+    if(!btn)return;
+    var isDark=theme==="dark";
+    btn.setAttribute("aria-pressed",isDark?"true":"false");
+    var txt=btn.querySelector(".tt-text");
+    if(txt)txt.textContent=isDark?"黑夜":"白天";
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta)}
+    meta.content=isDark?"#0c0d10":"#fbfbfd";
+  }
+
+  function current(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
+
+  document.addEventListener("DOMContentLoaded",function(){
+    apply(current());
+
+    var btn=document.getElementById("themeToggle");
+    if(btn){
+      btn.addEventListener("click",function(){
+        var next=current()==="dark"?"light":"dark";
+        apply(next);writeSaved(next);
+      });
+    }
+
+    /* 用户没有手动选过的时候，跟着系统走 */
+    if(window.matchMedia){
+      var mq=window.matchMedia("(prefers-color-scheme: dark)");
+      var onChange=function(e){if(!readSaved())apply(e.matches?"dark":"light")};
+      if(mq.addEventListener)mq.addEventListener("change",onChange);
+      else if(mq.addListener)mq.addListener(onChange);
+    }
+
+    /* SECTION: logo-script（读取 /logo/logo.png，失败则退回字母标） */
+    var logo=document.querySelector(".brand .logo");
+    if(logo){
+      var src=logo.getAttribute("data-logo");
+      logo.addEventListener("load",function(){logo.classList.add("is-on")});
+      logo.addEventListener("error",function(){logo.classList.remove("is-on")});
+      if(src)logo.src=src;
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
